@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: #f4f7fb;
+  background-image:
+    radial-gradient(ellipse 65% 50% at 15% 0%, rgba(186, 230, 253, 0.58), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 88% 8%, rgba(224, 231, 255, 0.68), transparent 62%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(209, 250, 229, 0.45), transparent 65%);
+  color: #0f172a;
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@keyframes blinkCursor {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: blinkCursor 0.85s step-end infinite;
+}
+
+@keyframes digitPop {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.bit-just-entered {
+  animation: digitPop 175ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes rowEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.row-enter {
+  animation: rowEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes tileWinPop {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.13);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.tile-win-pop {
+  animation: tileWinPop 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes streakBump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.streak-bump {
+  display: inline-block;
+  animation: streakBump 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes shakeX {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(5px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+  85% {
+    transform: translateX(2px);
+  }
+}
+
+.result-shake {
+  animation: shakeX 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes confettiFly {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.9) rotate(0deg);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--cx), var(--cy), 0) scale(0.55) rotate(var(--cr));
+  }
+}
+
+.confetti-piece {
+  animation: confettiFly 740ms cubic-bezier(0.16, 1, 0.3, 1) var(--cdelay, 0ms) both;
+}
+
+/* Smooth collapsible carry row */
+.carry-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 180ms ease,
+    visibility 0s linear 200ms;
+}
+
+.carry-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 180ms ease,
+    visibility 0s linear 0s;
+}
+
+.carry-collapse-inner {
+  overflow: hidden;
+}
+
+/* Tactile colorful 3D push buttons */
+.key-zero,
+.key-one,
+.key-back,
+.key-check,
+.key-next,
+.key-new {
+  box-shadow: 0 3px 0 var(--key-lip), 0 var(--key-drop-y, 6px) var(--key-drop-blur, 14px) var(--key-glow);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.key-zero:active,
+.key-one:active,
+.key-back:active,
+.key-check:active,
+.key-next:active,
+.key-new:active {
+  transform: translateY(2.5px);
+  box-shadow: 0 0.5px 0 var(--key-lip), 0 2px var(--key-active-blur, 5px) var(--key-active-glow);
+}
+
+.key-zero {
+  --key-lip: #cbd5e1;
+  --key-glow: rgba(15, 23, 42, 0.07);
+  --key-active-glow: rgba(15, 23, 42, 0.06);
+}
+
+.key-one {
+  --key-lip: #93c5fd;
+  --key-glow: rgba(37, 99, 235, 0.14);
+  --key-active-glow: rgba(37, 99, 235, 0.12);
+}
+
+.key-back {
+  --key-lip: #fda4af;
+  --key-glow: rgba(225, 29, 72, 0.1);
+  --key-active-glow: rgba(225, 29, 72, 0.08);
+}
+
+.key-check {
+  --key-lip: #047857;
+  --key-drop-y: 8px;
+  --key-drop-blur: 18px;
+  --key-active-blur: 8px;
+  --key-glow: rgba(16, 185, 129, 0.25);
+  --key-active-glow: rgba(16, 185, 129, 0.2);
+}
+
+.key-next {
+  --key-lip: #1d4ed8;
+  --key-drop-y: 8px;
+  --key-drop-blur: 18px;
+  --key-active-blur: 8px;
+  --key-glow: rgba(37, 99, 235, 0.26);
+  --key-active-glow: rgba(37, 99, 235, 0.2);
+}
+
+.key-new {
+  --key-lip: #c7d2fe;
+  --key-glow: rgba(79, 70, 229, 0.1);
+  --key-active-blur: 6px;
+  --key-active-glow: rgba(79, 70, 229, 0.08);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-blink,
+  .bit-just-entered,
+  .row-enter,
+  .tile-win-pop,
+  .streak-bump,
+  .result-shake,
+  .confetti-piece {
+    animation: none !important;
+  }
+  .carry-collapse,
+  .key-zero,
+  .key-one,
+  .key-back,
+  .key-check,
+  .key-next,
+  .key-new {
+    transition: none !important;
+  }
+}

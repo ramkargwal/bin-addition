@@ -1,0 +1,6 @@
+{
+  "name": "Bin Addition",
+  "description": "A tactile multi-number binary addition trainer for mobile and desktop with right-to-left entry, column alignment, and carry scratchpad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
