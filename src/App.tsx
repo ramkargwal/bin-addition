@@ -309,7 +309,7 @@ export default function App() {
       const userSum = parseTypedOrder(typedOrder);
       if (userSum === null) {
         setFeedbackStatus('wrong');
-        setFeedbackMessage('Enter 0 or 1 from right to left');
+        setFeedbackMessage('Enter 0 or 1 first');
         setShakeKey((k) => k + 1);
         playWrongSound(soundEnabled);
         return;
@@ -373,7 +373,7 @@ export default function App() {
     const userSum = parseTypedOrder(typedOrder);
     if (userSum === null) {
       setFeedbackStatus('wrong');
-      setFeedbackMessage('Enter 0 or 1 from right to left');
+      setFeedbackMessage('Enter 0 or 1 first');
       setShakeKey((k) => k + 1);
       playWrongSound(soundEnabled);
       return;
@@ -672,11 +672,6 @@ export default function App() {
                 </span>
               )}
 
-              {feedbackStatus === 'idle' && (
-                <span className="text-xs font-medium text-[#64748B]">
-                  Add right to left
-                </span>
-              )}
             </div>
 
             {/* Vibrant Tactile Keypad */}

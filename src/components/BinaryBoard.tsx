@@ -304,11 +304,12 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
                 })}
 
                 <div
-                  style={{ gridColumn: displaySlots + 2, gridRow: rowIdx + 1 }}
-                  className={`w-7 sm:w-9 pl-1.5 text-right font-mono text-xs font-semibold tabular-nums shrink-0 transition-opacity duration-200 select-none ${
-                    isSolved ? 'opacity-100 text-[#64748B]' : 'opacity-0'
-                  }`}
-                  aria-hidden={!isSolved}
+                  style={{
+                    gridColumn: displaySlots + 2,
+                    gridRow: rowIdx + 1,
+                    animationDelay: enterDelay,
+                  }}
+                  className="row-enter w-7 sm:w-9 pl-1.5 text-right font-mono text-xs font-semibold tabular-nums text-[#64748B] shrink-0 select-none"
                 >
                   {value}
                 </div>
