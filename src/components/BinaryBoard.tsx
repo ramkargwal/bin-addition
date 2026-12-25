@@ -20,6 +20,7 @@ interface BinaryBoardProps {
   showCarryRow: boolean;
   onCycleCarry: (bitPos: number) => void;
   onClearCarries: () => void;
+  revealResultDecimal?: boolean;
 }
 
 const CONFETTI_PIECES = [
@@ -48,6 +49,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
   showCarryRow,
   onCycleCarry,
   onClearCarries,
+  revealResultDecimal,
 }) => {
   const { operands, bitLength, initialResultBits, correctSum, correctBinary } = problem;
   const visualDigits = typedOrderToBinary(typedOrder);
@@ -62,33 +64,46 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
     feedbackStatus === 'correct' || emptyCount === 0 ? null : filledCount;
 
   const compact = displaySlots >= 7;
+  const ultraCompact = displaySlots >= 8;
   const fiveRows = operands.length >= 5;
 
-  const boxSizeClass = compact
-    ? fiveRows
-      ? 'w-[34px] h-[38px] sm:w-[48px] sm:h-[52px] text-[1.15rem] sm:text-[1.5rem]'
-      : 'w-[36px] h-[42px] sm:w-[50px] sm:h-[54px] text-[1.2rem] sm:text-[1.55rem]'
-    : fiveRows
-      ? 'w-[42px] h-[40px] sm:w-[54px] sm:h-[52px] text-[1.35rem] sm:text-[1.6rem]'
-      : 'w-[44px] h-[48px] sm:w-[56px] sm:h-[60px] text-[1.45rem] sm:text-[1.75rem]';
+  const boxSizeClass = ultraCompact
+    ? 'w-[28px] h-[36px] sm:w-[46px] sm:h-[50px] text-[1.05rem] sm:text-[1.45rem]'
+    : compact
+      ? fiveRows
+        ? 'w-[32px] h-[38px] sm:w-[48px] sm:h-[52px] text-[1.1rem] sm:text-[1.5rem]'
+        : 'w-[32px] h-[40px] sm:w-[50px] sm:h-[54px] text-[1.15rem] sm:text-[1.55rem]'
+      : displaySlots === 6
+        ? fiveRows
+          ? 'w-[36px] h-[38px] sm:w-[54px] sm:h-[52px] text-[1.2rem] sm:text-[1.6rem]'
+          : 'w-[36px] h-[42px] sm:w-[56px] sm:h-[60px] text-[1.25rem] sm:text-[1.75rem]'
+        : fiveRows
+          ? 'w-[38px] h-[40px] sm:w-[54px] sm:h-[52px] text-[1.3rem] sm:text-[1.6rem]'
+          : 'w-[38px] h-[44px] sm:w-[56px] sm:h-[60px] text-[1.35rem] sm:text-[1.75rem]';
 
-  const cellWidthClass = compact
-    ? 'w-[34px] sm:w-[48px]'
-    : fiveRows
-      ? 'w-[42px] sm:w-[54px]'
-      : 'w-[44px] sm:w-[56px]';
+  const cellWidthClass = 'w-full';
 
-  const gapPx = compact ? 'gap-x-1.5 sm:gap-x-2' : 'gap-x-2 sm:gap-x-2.5';
+  const gapPx =
+    displaySlots >= 6
+      ? 'gap-x-1 sm:gap-x-2'
+      : 'gap-x-1.5 sm:gap-x-2.5';
   const rowGapClass = fiveRows ? 'gap-y-1.5' : 'gap-y-2 sm:gap-y-2.5';
 
-  // Fixed track sizing classes so Carry row and Main Grid share identical pixel-locked columns.
-  const gridTrackVarsClass = compact
-    ? fiveRows
-      ? '[--op-w:20px] sm:[--op-w:28px] [--bit-w:34px] sm:[--bit-w:48px] [--dec-w:28px] sm:[--dec-w:36px]'
-      : '[--op-w:20px] sm:[--op-w:28px] [--bit-w:36px] sm:[--bit-w:50px] [--dec-w:28px] sm:[--dec-w:36px]'
-    : fiveRows
-      ? '[--op-w:20px] sm:[--op-w:28px] [--bit-w:42px] sm:[--bit-w:54px] [--dec-w:28px] sm:[--dec-w:36px]'
-      : '[--op-w:20px] sm:[--op-w:28px] [--bit-w:44px] sm:[--bit-w:56px] [--dec-w:28px] sm:[--dec-w:36px]';
+  // Fixed track sizing classes so Carry row and Main Grid share identical pixel-locked columns
+  // and keep the right-side decimal column visible even on narrow 360px phones.
+  const gridTrackVarsClass = ultraCompact
+    ? '[--op-w:14px] sm:[--op-w:28px] [--bit-w:28px] sm:[--bit-w:46px] [--dec-w:28px] sm:[--dec-w:40px]'
+    : compact
+      ? fiveRows
+        ? '[--op-w:16px] sm:[--op-w:28px] [--bit-w:32px] sm:[--bit-w:48px] [--dec-w:28px] sm:[--dec-w:40px]'
+        : '[--op-w:16px] sm:[--op-w:28px] [--bit-w:32px] sm:[--bit-w:50px] [--dec-w:28px] sm:[--dec-w:40px]'
+      : displaySlots === 6
+        ? fiveRows
+          ? '[--op-w:16px] sm:[--op-w:28px] [--bit-w:36px] sm:[--bit-w:54px] [--dec-w:28px] sm:[--dec-w:40px]'
+          : '[--op-w:16px] sm:[--op-w:28px] [--bit-w:36px] sm:[--bit-w:56px] [--dec-w:28px] sm:[--dec-w:40px]'
+        : fiveRows
+          ? '[--op-w:16px] sm:[--op-w:28px] [--bit-w:38px] sm:[--bit-w:54px] [--dec-w:28px] sm:[--dec-w:40px]'
+          : '[--op-w:16px] sm:[--op-w:28px] [--bit-w:38px] sm:[--bit-w:56px] [--dec-w:28px] sm:[--dec-w:40px]';
 
   const positions = useMemo(() => {
     const arr: number[] = [];
@@ -113,6 +128,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
   const hasAnyCarry = Object.values(carries).some((v) => v > 0);
   const isSolved = feedbackStatus === 'correct';
   const isWrong = feedbackStatus === 'wrong';
+  const showResultDecimal = revealResultDecimal ?? isSolved;
 
   // Right-to-left mismatch map for showing exact wrong column indicators after a miss.
   const wrongBitPositions = useMemo(() => {
@@ -141,7 +157,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
   );
 
   return (
-    <div className="relative w-full rounded-3xl bg-white/95 backdrop-blur-xs border border-[#E2E8F0]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_22px_48px_-16px_rgba(15,23,42,0.11),0_4px_12px_-4px_rgba(15,23,42,0.04)] px-4 py-6 sm:px-9 sm:py-8 overflow-x-auto no-scrollbar">
+    <div className="relative w-full rounded-3xl bg-white/95 backdrop-blur-xs border border-[#E2E8F0]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_22px_48px_-16px_rgba(15,23,42,0.11),0_4px_12px_-4px_rgba(15,23,42,0.04)] px-3 py-6 sm:px-9 sm:py-8 overflow-x-auto no-scrollbar">
       {/* Lightweight celebratory confetti burst when solved */}
       {isSolved && winKey > 0 && (
         <div
@@ -179,7 +195,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
               style={gridStyle}
               className={`grid items-center justify-items-center ${gapPx} pb-3`}
             >
-              <div className="w-5 sm:w-7 flex items-center justify-center shrink-0">
+              <div className="w-full flex items-center justify-center shrink-0">
                 {hasAnyCarry ? (
                   <button
                     type="button"
@@ -235,7 +251,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
                 );
               })}
 
-              <div className="w-7 sm:w-9 shrink-0" aria-hidden="true" />
+              <div className="w-full shrink-0" aria-hidden="true" />
             </div>
           </div>
         </div>
@@ -267,7 +283,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
               <React.Fragment key={`op-${problem.id}-${rowIdx}`}>
                 <div
                   style={{ gridColumn: 1, gridRow: rowIdx + 1, animationDelay: enterDelay }}
-                  className="row-enter w-5 sm:w-7 flex items-center justify-center font-mono text-lg sm:text-xl font-semibold text-[#6366F1] shrink-0 select-none"
+                  className="row-enter w-full flex items-center justify-center font-mono text-base sm:text-xl font-semibold text-[#6366F1] shrink-0 select-none"
                   aria-hidden="true"
                 >
                   {symbol}
@@ -309,7 +325,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
                     gridRow: rowIdx + 1,
                     animationDelay: enterDelay,
                   }}
-                  className="row-enter w-7 sm:w-9 pl-1.5 text-right font-mono text-xs font-semibold tabular-nums text-[#64748B] shrink-0 select-none"
+                  className="row-enter w-full pl-1 text-right font-mono text-xs font-semibold tabular-nums text-[#475569] whitespace-nowrap shrink-0 select-none"
                 >
                   {value}
                 </div>
@@ -330,7 +346,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
           {/* Result Row */}
           <div
             style={{ gridColumn: 1, gridRow: operands.length + 2 }}
-            className="relative z-10 w-5 sm:w-7 flex items-center justify-center font-mono text-lg sm:text-xl font-semibold text-[#6366F1] shrink-0 select-none"
+            className="relative z-10 w-full flex items-center justify-center font-mono text-base sm:text-xl font-semibold text-[#6366F1] shrink-0 select-none"
             aria-hidden="true"
           >
             =
@@ -417,10 +433,14 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
 
           <div
             style={{ gridColumn: displaySlots + 2, gridRow: operands.length + 2 }}
-            className={`w-7 sm:w-9 pl-1.5 text-right font-mono text-xs font-bold tabular-nums shrink-0 transition-opacity duration-200 select-none ${
-              isSolved ? 'opacity-100 text-[#059669]' : 'opacity-0'
+            className={`w-full pl-1 text-right font-mono text-xs font-bold tabular-nums whitespace-nowrap shrink-0 transition-opacity duration-200 select-none ${
+              showResultDecimal
+                ? isSolved
+                  ? 'opacity-100 text-[#059669]'
+                  : 'opacity-100 text-[#E11D48]'
+                : 'opacity-0'
             }`}
-            aria-hidden={!isSolved}
+            aria-hidden={!showResultDecimal}
           >
             {correctSum}
           </div>
@@ -428,7 +448,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
           {/* Place-Value Ruler + Subtle Wrong-Column Dots */}
           <div
             style={{ gridColumn: 1, gridRow: operands.length + 3 }}
-            className="w-5 sm:w-7 shrink-0"
+            className="w-full shrink-0"
             aria-hidden="true"
           />
           {positions.map((pos, colIdx) => {
@@ -466,7 +486,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
           })}
           <div
             style={{ gridColumn: displaySlots + 2, gridRow: operands.length + 3 }}
-            className="w-7 sm:w-9 shrink-0"
+            className="w-full shrink-0"
             aria-hidden="true"
           />
         </div>

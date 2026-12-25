@@ -1,7 +1,6 @@
 export interface QuizAnswerRecord {
   index: number;
   operands: number[];
-  bitLength: number;
   correctSum: number;
   correctBinary: string;
   userBinary: string | null;
@@ -24,6 +23,19 @@ export function formatDuration(totalSeconds: number): string {
   const mins = Math.floor(safe / 60);
   const secs = safe % 60;
   return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+export function getQuizPercentage(
+  correctCount: number,
+  totalQuestions: number
+): number {
+  return totalQuestions > 0
+    ? Math.round((correctCount / totalQuestions) * 100)
+    : 0;
+}
+
+function buildResultFilename(summary: QuizSummaryData): string {
+  return `bin-addition-quiz-${summary.correctCount}of${summary.totalQuestions}.png`;
 }
 
 export function getScoreLabel(percentage: number): string {
@@ -57,7 +69,7 @@ function drawRoundedRect(
 /**
  * Renders a crisp 1080x1080 shareable PNG scorecard matching the light-mode Bin Addition aesthetic.
  */
-export async function renderQuizResultBlob(
+async function renderQuizResultBlob(
   summary: QuizSummaryData
 ): Promise<Blob> {
   const size = 1080;
@@ -71,20 +83,24 @@ export async function renderQuizResultBlob(
 
   // Wait briefly for web fonts if available
   if (document.fonts && document.fonts.ready) {
+    let fontTimer: number | undefined;
     try {
       await Promise.race([
         document.fonts.ready,
-        new Promise((resolve) => setTimeout(resolve, 300)),
+        new Promise<void>((resolve) => {
+          fontTimer = window.setTimeout(resolve, 300);
+        }),
       ]);
     } catch {
       // Proceed with fallback fonts
+    } finally {
+      if (fontTimer !== undefined) {
+        window.clearTimeout(fontTimer);
+      }
     }
   }
 
-  const pct =
-    summary.totalQuestions > 0
-      ? Math.round((summary.correctCount / summary.totalQuestions) * 100)
-      : 0;
+  const pct = getQuizPercentage(summary.correctCount, summary.totalQuestions);
   const accentColor =
     pct >= 80 ? '#10B981' : pct >= 50 ? '#2563EB' : '#F43F5E';
 
@@ -288,21 +304,17 @@ export async function downloadQuizResultPng(
   summary: QuizSummaryData
 ): Promise<void> {
   const blob = await renderQuizResultBlob(summary);
-  const filename = `bin-addition-quiz-${summary.correctCount}of${summary.totalQuestions}.png`;
-  triggerDownload(blob, filename);
+  triggerDownload(blob, buildResultFilename(summary));
 }
 
-export type ShareOutcome = 'shared' | 'downloaded' | 'cancelled';
+type ShareOutcome = 'shared' | 'downloaded' | 'cancelled';
 
 export async function shareQuizResult(
   summary: QuizSummaryData
 ): Promise<ShareOutcome> {
   const blob = await renderQuizResultBlob(summary);
-  const filename = `bin-addition-quiz-${summary.correctCount}of${summary.totalQuestions}.png`;
-  const pct =
-    summary.totalQuestions > 0
-      ? Math.round((summary.correctCount / summary.totalQuestions) * 100)
-      : 0;
+  const filename = buildResultFilename(summary);
+  const pct = getQuizPercentage(summary.correctCount, summary.totalQuestions);
   const text = `Bin Addition Quiz: ${summary.correctCount}/${summary.totalQuestions} (${pct}%) · ${summary.operandCount} numbers · ${formatDuration(summary.elapsedSeconds)}`;
 
   try {

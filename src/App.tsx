@@ -25,6 +25,7 @@ import {
   playCarrySound,
   playCorrectSound,
   playNewProblemSound,
+  playQuizCompleteSound,
   playWrongSound,
 } from './lib/sound';
 import {
@@ -32,7 +33,11 @@ import {
   saveGameState,
   type StoredGameState,
 } from './lib/storage';
-import type { QuizAnswerRecord, QuizSummaryData } from './lib/quizShare';
+import {
+  getQuizPercentage,
+  type QuizAnswerRecord,
+  type QuizSummaryData,
+} from './lib/quizShare';
 
 const OPERAND_COUNTS = [2, 3, 4, 5] as const;
 
@@ -108,10 +113,8 @@ export default function App() {
   const startNewProblem = useCallback(
     (count = operandCount, playSound = true) => {
       clearAutoAdvance();
-      problemIdRef.current += 1;
-      setProblem((prev) =>
-        generateProblem(count, problemIdRef.current, prev.operands)
-      );
+      const nextId = ++problemIdRef.current;
+      setProblem((prev) => generateProblem(count, nextId, prev.operands));
       resetBoardState();
       if (playSound) {
         playNewProblemSound(soundEnabled);
@@ -139,6 +142,7 @@ export default function App() {
         1,
         Math.round((Date.now() - quiz.startedAt) / 1000)
       );
+      const pct = getQuizPercentage(correctCount, quiz.totalQuestions);
       setQuizSummary({
         totalQuestions: quiz.totalQuestions,
         correctCount,
@@ -150,7 +154,7 @@ export default function App() {
       setActiveQuiz(null);
       setQuizLocked(false);
       setMode('quiz-result');
-      playCorrectSound(soundEnabled);
+      playQuizCompleteSound(pct, soundEnabled);
     },
     [clearAutoAdvance, soundEnabled]
   );
@@ -162,14 +166,14 @@ export default function App() {
         finalizeQuiz(quiz, answers);
         return;
       }
-      problemIdRef.current += 1;
+      const nextId = ++problemIdRef.current;
       setActiveQuiz({
         ...quiz,
         currentIndex: quiz.currentIndex + 1,
         answers,
       });
       setProblem((prev) =>
-        generateProblem(quiz.operandCount, problemIdRef.current, prev.operands)
+        generateProblem(quiz.operandCount, nextId, prev.operands)
       );
       resetBoardState();
       playNewProblemSound(soundEnabled);
@@ -177,12 +181,26 @@ export default function App() {
     [clearAutoAdvance, finalizeQuiz, resetBoardState, soundEnabled]
   );
 
+  const scheduleQuizAdvance = useCallback(
+    (quiz: ActiveQuiz, delayMs: number) => {
+      clearAutoAdvance();
+      autoAdvanceTimerRef.current = window.setTimeout(() => {
+        advanceQuizStep(quiz, quiz.answers);
+      }, delayMs);
+    },
+    [clearAutoAdvance, advanceQuizStep]
+  );
+
   const handleStartQuiz = useCallback(
     (questionCount: number, quizOperandCount: number) => {
       clearAutoAdvance();
       setQuizSetupOpen(false);
       setQuizSummary(null);
-      setGameState((prev) => ({ ...prev, operandCount: quizOperandCount }));
+      setGameState((prev) =>
+        prev.operandCount === quizOperandCount
+          ? prev
+          : { ...prev, operandCount: quizOperandCount }
+      );
       setActiveQuiz({
         totalQuestions: questionCount,
         operandCount: quizOperandCount,
@@ -191,9 +209,9 @@ export default function App() {
         startedAt: Date.now(),
       });
       setMode('quiz');
-      problemIdRef.current += 1;
+      const nextId = ++problemIdRef.current;
       setProblem((prev) =>
-        generateProblem(quizOperandCount, problemIdRef.current, prev.operands)
+        generateProblem(quizOperandCount, nextId, prev.operands)
       );
       resetBoardState();
       playNewProblemSound(soundEnabled);
@@ -206,10 +224,8 @@ export default function App() {
     setActiveQuiz(null);
     setQuizSummary(null);
     setMode('practice');
-    problemIdRef.current += 1;
-    setProblem((prev) =>
-      generateProblem(operandCount, problemIdRef.current, prev.operands)
-    );
+    const nextId = ++problemIdRef.current;
+    setProblem((prev) => generateProblem(operandCount, nextId, prev.operands));
     resetBoardState();
   }, [clearAutoAdvance, operandCount, resetBoardState]);
 
@@ -218,12 +234,32 @@ export default function App() {
     advanceQuizStep(activeQuiz, activeQuiz.answers);
   }, [activeQuiz, quizLocked, advanceQuizStep]);
 
+  const handleOpenQuizSetup = useCallback(() => {
+    clearAutoAdvance();
+    setQuizSetupOpen(true);
+  }, [clearAutoAdvance]);
+
+  const handleCloseQuizSetup = useCallback(() => {
+    setQuizSetupOpen(false);
+    if (mode === 'quiz' && quizLocked && activeQuiz) {
+      scheduleQuizAdvance(activeQuiz, 1100);
+    }
+  }, [mode, quizLocked, activeQuiz, scheduleQuizAdvance]);
+
+  const handleToggleCarryRow = useCallback(() => {
+    setShowCarryRow((v) => !v);
+  }, []);
+
+  const handlePlayAgainQuiz = useCallback(() => {
+    if (!quizSummary) return;
+    handleStartQuiz(quizSummary.totalQuestions, quizSummary.operandCount);
+  }, [quizSummary, handleStartQuiz]);
+
   const handleQuizSkip = useCallback(() => {
     if (!activeQuiz || quizLocked) return;
     const record: QuizAnswerRecord = {
       index: activeQuiz.currentIndex + 1,
       operands: problem.operands,
-      bitLength: problem.bitLength,
       correctSum: problem.correctSum,
       correctBinary: problem.correctBinary,
       userBinary: null,
@@ -244,7 +280,9 @@ export default function App() {
       ) {
         return;
       }
-      setGameState((prev) => ({ ...prev, operandCount: count }));
+      setGameState((prev) =>
+        prev.operandCount === count ? prev : { ...prev, operandCount: count }
+      );
       startNewProblem(count);
     },
     [operandCount, typedOrder.length, feedbackStatus, startNewProblem]
@@ -319,7 +357,6 @@ export default function App() {
       const record: QuizAnswerRecord = {
         index: activeQuiz.currentIndex + 1,
         operands: problem.operands,
-        bitLength: problem.bitLength,
         correctSum: problem.correctSum,
         correctBinary: problem.correctBinary,
         userBinary: typedOrderToBinary(typedOrder),
@@ -341,14 +378,9 @@ export default function App() {
         setFeedbackMessage(
           `${problem.operands.join(' + ')} = ${problem.correctSum}`
         );
-        setGameState((prev) => ({
-          ...prev,
-          solved: prev.solved + 1,
-        }));
         playCorrectSound(soundEnabled);
       } else {
         setFeedbackStatus('wrong');
-        setWrongAttempts((n) => n + 1);
         setShakeKey((k) => k + 1);
         playWrongSound(soundEnabled);
         setFeedbackMessage(
@@ -356,11 +388,7 @@ export default function App() {
         );
       }
 
-      const delayMs = isCorrect ? 1100 : 1700;
-      clearAutoAdvance();
-      autoAdvanceTimerRef.current = window.setTimeout(() => {
-        advanceQuizStep(updatedQuiz, updatedQuiz.answers);
-      }, delayMs);
+      scheduleQuizAdvance(updatedQuiz, isCorrect ? 1100 : 1700);
       return;
     }
 
@@ -412,7 +440,7 @@ export default function App() {
     soundEnabled,
     feedbackStatus,
     advanceQuizStep,
-    clearAutoAdvance,
+    scheduleQuizAdvance,
     startNewProblem,
   ]);
 
@@ -423,7 +451,7 @@ export default function App() {
       if (quizSetupOpen) {
         if (e.key === 'Escape') {
           e.preventDefault();
-          setQuizSetupOpen(false);
+          handleCloseQuizSetup();
         }
         return;
       }
@@ -458,6 +486,7 @@ export default function App() {
     quizSetupOpen,
     stepsOpen,
     mode,
+    handleCloseQuizSetup,
     handleDigit,
     handleBackspace,
     handleCheck,
@@ -521,7 +550,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setQuizSetupOpen(true)}
+            onClick={handleOpenQuizSetup}
             aria-label="Start quiz"
             title="Start quiz"
             className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-[#2563EB] hover:bg-white/90 hover:text-[#1D4ED8] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
@@ -550,12 +579,7 @@ export default function App() {
         {mode === 'quiz-result' && quizSummary ? (
           <QuizResult
             summary={quizSummary}
-            onPlayAgain={() =>
-              handleStartQuiz(
-                quizSummary.totalQuestions,
-                quizSummary.operandCount
-              )
-            }
+            onPlayAgain={handlePlayAgainQuiz}
             onBackToPractice={handleExitQuiz}
           />
         ) : (
@@ -611,7 +635,7 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setShowCarryRow((v) => !v)}
+                onClick={handleToggleCarryRow}
                 aria-pressed={showCarryRow}
                 className={`relative h-11 px-4 rounded-2xl text-xs font-semibold border transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F59E0B] ${
                   showCarryRow
@@ -641,6 +665,9 @@ export default function App() {
               showCarryRow={showCarryRow}
               onCycleCarry={handleCycleCarry}
               onClearCarries={handleClearCarries}
+              revealResultDecimal={
+                feedbackStatus === 'correct' || (isQuizMode && quizLocked)
+              }
             />
 
             {/* Single Fixed-Height Feedback Line */}
@@ -703,7 +730,7 @@ export default function App() {
         <QuizSetupModal
           defaultOperandCount={operandCount}
           onStart={handleStartQuiz}
-          onClose={() => setQuizSetupOpen(false)}
+          onClose={handleCloseQuizSetup}
         />
       )}
 

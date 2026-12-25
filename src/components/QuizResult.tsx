@@ -9,6 +9,7 @@ import {
 import {
   downloadQuizResultPng,
   formatDuration,
+  getQuizPercentage,
   getScoreLabel,
   shareQuizResult,
   type QuizSummaryData,
@@ -28,10 +29,7 @@ export const QuizResult: React.FC<QuizResultProps> = ({
   const [shareStatus, setShareStatus] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const pct =
-    summary.totalQuestions > 0
-      ? Math.round((summary.correctCount / summary.totalQuestions) * 100)
-      : 0;
+  const pct = getQuizPercentage(summary.correctCount, summary.totalQuestions);
 
   const ringStroke =
     pct >= 80 ? '#10B981' : pct >= 50 ? '#2563EB' : '#F43F5E';
@@ -226,7 +224,9 @@ export const QuizResult: React.FC<QuizResultProps> = ({
                       ? 'Skip'
                       : ans.isCorrect
                         ? 'OK'
-                        : ans.userBinary ?? '—'}
+                        : ans.userBinary
+                          ? `${ans.userBinary}${ans.userSum !== null ? ` (${ans.userSum})` : ''}`
+                          : '—'}
                   </span>
                 </li>
               ))}

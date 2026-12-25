@@ -7,7 +7,7 @@ export interface Problem {
   initialResultBits: number;
 }
 
-export interface ColumnStep {
+interface ColumnStep {
   bitPos: number;
   placeLabel: string;
   operandBits: number[];

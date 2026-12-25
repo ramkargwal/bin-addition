@@ -72,8 +72,8 @@ function triggerHaptic(pattern: number | number[]): void {
 }
 
 export function playBitSound(bit: '0' | '1', enabled: boolean): void {
-  triggerHaptic(10);
   if (!enabled) return;
+  triggerHaptic(10);
   if (bit === '0') {
     playTone(320, 0.065, 'triangle', 0.07, 0, 260);
   } else {
@@ -82,34 +82,55 @@ export function playBitSound(bit: '0' | '1', enabled: boolean): void {
 }
 
 export function playBackspaceSound(enabled: boolean): void {
-  triggerHaptic(8);
   if (!enabled) return;
+  triggerHaptic(8);
   playTone(210, 0.06, 'sine', 0.06, 0, 145);
 }
 
 export function playCarrySound(enabled: boolean): void {
-  triggerHaptic(8);
   if (!enabled) return;
+  triggerHaptic(8);
   playTone(680, 0.045, 'sine', 0.045);
 }
 
 export function playCorrectSound(enabled: boolean): void {
-  triggerHaptic([16, 40, 22]);
   if (!enabled) return;
+  triggerHaptic([16, 40, 22]);
   playTone(523.25, 0.14, 'triangle', 0.085, 0);
   playTone(659.25, 0.16, 'triangle', 0.085, 0.08);
   playTone(783.99, 0.28, 'triangle', 0.095, 0.16);
 }
 
 export function playWrongSound(enabled: boolean): void {
-  triggerHaptic([32, 30, 32]);
   if (!enabled) return;
+  triggerHaptic([32, 30, 32]);
   playTone(220, 0.14, 'sawtooth', 0.055, 0, 185);
   playTone(175, 0.2, 'sawtooth', 0.05, 0.1, 145);
 }
 
 export function playNewProblemSound(enabled: boolean): void {
-  triggerHaptic(8);
   if (!enabled) return;
+  triggerHaptic(8);
   playTone(420, 0.06, 'sine', 0.045, 0, 520);
+}
+
+export function playQuizCompleteSound(
+  percentage: number,
+  enabled: boolean
+): void {
+  if (!enabled) return;
+  if (percentage >= 80) {
+    triggerHaptic([18, 40, 22, 40, 28]);
+    playTone(523.25, 0.14, 'triangle', 0.085, 0);
+    playTone(659.25, 0.14, 'triangle', 0.085, 0.09);
+    playTone(783.99, 0.16, 'triangle', 0.09, 0.18);
+    playTone(1046.5, 0.34, 'triangle', 0.095, 0.27);
+  } else if (percentage >= 50) {
+    triggerHaptic([14, 35, 18]);
+    playTone(440, 0.14, 'triangle', 0.075, 0);
+    playTone(554.37, 0.24, 'triangle', 0.08, 0.1);
+  } else {
+    triggerHaptic(18);
+    playTone(349.23, 0.18, 'sine', 0.065, 0, 329.63);
+  }
 }
