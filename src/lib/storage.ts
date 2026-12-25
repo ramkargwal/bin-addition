@@ -1,8 +1,6 @@
 export interface StoredGameState {
   operandCount: number;
   soundEnabled: boolean;
-  streak: number;
-  bestStreak: number;
   solved: number;
 }
 
@@ -11,8 +9,6 @@ const STORAGE_KEY = 'bin-addition-v2';
 const DEFAULT_STATE: StoredGameState = {
   operandCount: 3,
   soundEnabled: true,
-  streak: 0,
-  bestStreak: 0,
   solved: 0,
 };
 
@@ -42,8 +38,6 @@ export function loadGameState(): StoredGameState {
         typeof parsed.soundEnabled === 'boolean'
           ? parsed.soundEnabled
           : DEFAULT_STATE.soundEnabled,
-      streak: toNonNegativeInt(parsed.streak),
-      bestStreak: toNonNegativeInt(parsed.bestStreak),
       solved: toNonNegativeInt(parsed.solved),
     };
   } catch {

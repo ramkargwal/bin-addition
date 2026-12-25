@@ -141,7 +141,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
   );
 
   return (
-    <div className="relative w-full rounded-3xl bg-white border border-[#E2E8F0] shadow-[0_20px_45px_-15px_rgba(15,23,42,0.10),0_4px_12px_-4px_rgba(15,23,42,0.04)] px-4 py-6 sm:px-9 sm:py-8 overflow-x-auto no-scrollbar">
+    <div className="relative w-full rounded-3xl bg-white/95 backdrop-blur-xs border border-[#E2E8F0]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_22px_48px_-16px_rgba(15,23,42,0.11),0_4px_12px_-4px_rgba(15,23,42,0.04)] px-4 py-6 sm:px-9 sm:py-8 overflow-x-auto no-scrollbar">
       {/* Lightweight celebratory confetti burst when solved */}
       {isSolved && winKey > 0 && (
         <div
@@ -294,8 +294,8 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
                               ? 'bg-white border border-[#93C5FD] text-[#1D4ED8] shadow-[0_2px_6px_rgba(37,99,235,0.08)]'
                               : 'bg-white/85 border border-[#CBD5E1] text-[#334155]'
                             : bit === 1
-                              ? 'bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8]'
-                              : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B]'
+                              ? 'bg-gradient-to-b from-[#F5FAFF] to-[#E6F0FE] border border-[#BFDBFE] text-[#1D4ED8] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]'
+                              : 'bg-gradient-to-b from-white to-[#F4F7FB] border border-[#E2E8F0] text-[#64748B]'
                       }`}
                     >
                       {isPadding ? '0' : bit}
@@ -369,8 +369,8 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
                           : 'bg-[#EEF2FF] border-2 border-[#818CF8] text-[#312E81]'
                         : `${isNewest ? 'bit-just-entered ' : ''}${
                             digit === '1'
-                              ? 'bg-[#2563EB] border-2 border-[#1D4ED8] text-white shadow-[0_4px_12px_rgba(37,99,235,0.24)]'
-                              : 'bg-[#EEF2FF] border-2 border-[#6366F1] text-[#312E81]'
+                              ? 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] border-2 border-[#1D4ED8] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_12px_rgba(37,99,235,0.26)]'
+                              : 'bg-gradient-to-b from-[#F5F7FF] to-[#E8EDFF] border-2 border-[#6366F1] text-[#312E81] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
                           }`
                   }`}
                 >
@@ -406,7 +406,7 @@ export const BinaryBoard: React.FC<BinaryBoardProps> = memo(({
                 className={`relative z-10 ${boxSizeClass} shrink-0 rounded-xl font-mono font-semibold flex items-center justify-center select-none transition-colors ${
                   isSolved
                     ? 'border border-transparent text-transparent'
-                    : 'bg-[#F8FAFC] border border-dashed border-[#CBD5E1] text-[#CBD5E1]'
+                    : 'bg-[#F8FAFC]/80 border border-dashed border-[#DCE3EC] text-[#DCE3EC]'
                 }`}
               >
                 {isSolved ? '' : '·'}

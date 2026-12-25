@@ -60,7 +60,19 @@ function playTone(
   }
 }
 
+function triggerHaptic(pattern: number | number[]): void {
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+    return;
+  }
+  try {
+    navigator.vibrate(pattern);
+  } catch {
+    // Ignore vibration errors in restricted contexts
+  }
+}
+
 export function playBitSound(bit: '0' | '1', enabled: boolean): void {
+  triggerHaptic(10);
   if (!enabled) return;
   if (bit === '0') {
     playTone(320, 0.065, 'triangle', 0.07, 0, 260);
@@ -70,16 +82,19 @@ export function playBitSound(bit: '0' | '1', enabled: boolean): void {
 }
 
 export function playBackspaceSound(enabled: boolean): void {
+  triggerHaptic(8);
   if (!enabled) return;
   playTone(210, 0.06, 'sine', 0.06, 0, 145);
 }
 
 export function playCarrySound(enabled: boolean): void {
+  triggerHaptic(8);
   if (!enabled) return;
   playTone(680, 0.045, 'sine', 0.045);
 }
 
 export function playCorrectSound(enabled: boolean): void {
+  triggerHaptic([16, 40, 22]);
   if (!enabled) return;
   playTone(523.25, 0.14, 'triangle', 0.085, 0);
   playTone(659.25, 0.16, 'triangle', 0.085, 0.08);
@@ -87,12 +102,14 @@ export function playCorrectSound(enabled: boolean): void {
 }
 
 export function playWrongSound(enabled: boolean): void {
+  triggerHaptic([32, 30, 32]);
   if (!enabled) return;
   playTone(220, 0.14, 'sawtooth', 0.055, 0, 185);
   playTone(175, 0.2, 'sawtooth', 0.05, 0.1, 145);
 }
 
 export function playNewProblemSound(enabled: boolean): void {
+  triggerHaptic(8);
   if (!enabled) return;
   playTone(420, 0.06, 'sine', 0.045, 0, 520);
 }

@@ -50,8 +50,7 @@ export default function App() {
   const [gameState, setGameState] = useState<StoredGameState>(() =>
     loadGameState()
   );
-  const { operandCount, soundEnabled, streak, solved } = gameState;
-  const [streakBumpKey, setStreakBumpKey] = useState(0);
+  const { operandCount, soundEnabled, solved } = gameState;
 
   const [mode, setMode] = useState<AppMode>('practice');
   const [quizSetupOpen, setQuizSetupOpen] = useState(false);
@@ -122,6 +121,13 @@ export default function App() {
   );
 
   const handleNew = useCallback(() => {
+    setGameState((prev) =>
+      prev.solved === 0 ? prev : { ...prev, solved: 0 }
+    );
+    startNewProblem();
+  }, [startNewProblem]);
+
+  const handleNextProblem = useCallback(() => {
     startNewProblem();
   }, [startNewProblem]);
 
@@ -332,26 +338,17 @@ export default function App() {
       if (isCorrect) {
         setFeedbackStatus('correct');
         setWinKey((k) => k + 1);
-        setStreakBumpKey((k) => k + 1);
         setFeedbackMessage(
           `${problem.operands.join(' + ')} = ${problem.correctSum}`
         );
-        setGameState((prev) => {
-          const nextStreak = prev.streak + 1;
-          return {
-            ...prev,
-            solved: prev.solved + 1,
-            streak: nextStreak,
-            bestStreak: Math.max(prev.bestStreak, nextStreak),
-          };
-        });
+        setGameState((prev) => ({
+          ...prev,
+          solved: prev.solved + 1,
+        }));
         playCorrectSound(soundEnabled);
       } else {
         setFeedbackStatus('wrong');
         setWrongAttempts((n) => n + 1);
-        setGameState((prev) =>
-          prev.streak === 0 ? prev : { ...prev, streak: 0 }
-        );
         setShakeKey((k) => k + 1);
         playWrongSound(soundEnabled);
         setFeedbackMessage(
@@ -385,26 +382,17 @@ export default function App() {
     if (userSum === problem.correctSum) {
       setFeedbackStatus('correct');
       setWinKey((k) => k + 1);
-      setStreakBumpKey((k) => k + 1);
       setFeedbackMessage(
         `${problem.operands.join(' + ')} = ${problem.correctSum}`
       );
-      setGameState((prev) => {
-        const nextStreak = prev.streak + 1;
-        return {
-          ...prev,
-          solved: prev.solved + 1,
-          streak: nextStreak,
-          bestStreak: Math.max(prev.bestStreak, nextStreak),
-        };
-      });
+      setGameState((prev) => ({
+        ...prev,
+        solved: prev.solved + 1,
+      }));
       playCorrectSound(soundEnabled);
     } else {
       setFeedbackStatus('wrong');
       setWrongAttempts((n) => n + 1);
-      setGameState((prev) =>
-        prev.streak === 0 ? prev : { ...prev, streak: 0 }
-      );
       setShakeKey((k) => k + 1);
       playWrongSound(soundEnabled);
 
@@ -461,7 +449,7 @@ export default function App() {
         handleCheck();
       } else if ((e.key === 'n' || e.key === 'N') && mode === 'practice') {
         e.preventDefault();
-        startNewProblem();
+        handleNew();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -473,7 +461,7 @@ export default function App() {
     handleDigit,
     handleBackspace,
     handleCheck,
-    startNewProblem,
+    handleNew,
   ]);
 
   const steps = useMemo(
@@ -492,6 +480,8 @@ export default function App() {
   const quizProgressPct = activeQuiz
     ? (activeQuiz.answers.length / activeQuiz.totalQuestions) * 100
     : 0;
+  const hasHiddenCarries =
+    !showCarryRow && Object.values(carries).some((v) => v > 0);
 
   return (
     <div className="min-h-dvh w-full text-[#0F172A] flex flex-col items-center justify-between px-4 sm:px-6 py-4 sm:py-6">
@@ -517,24 +507,9 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {!isQuizMode && (
-            <div className="flex items-center text-[11px] sm:text-xs font-mono font-semibold tabular-nums text-[#64748B] whitespace-nowrap mr-0.5">
-              <span
-                key={`streak-${streakBumpKey}`}
-                className={`${streak > 0 ? 'text-[#D97706]' : 'text-[#64748B]'} ${
-                  streakBumpKey > 0 ? 'streak-bump' : ''
-                }`}
-              >
-                Streak {streak}
-              </span>
-              {solved > 0 && (
-                <span className="hidden sm:inline">
-                  <span className="mx-1.5 text-[#CBD5E1]" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>{solved} solved</span>
-                </span>
-              )}
+          {!isQuizMode && solved > 0 && (
+            <div className="text-xs font-mono font-semibold tabular-nums text-[#64748B] whitespace-nowrap mr-0.5">
+              {solved} solved
             </div>
           )}
 
@@ -588,14 +563,14 @@ export default function App() {
             {/* Top Bar: Quiz Progress (in Quiz mode) OR Operand Count Dock (in Practice mode) + Carry Toggle */}
             <div className="flex items-center justify-between gap-3">
               {isQuizMode ? (
-                <div className="flex-1 min-w-0 flex items-center gap-3 bg-white border border-[#E2E8F0] rounded-2xl px-3.5 h-11 shadow-[0_4px_12px_rgba(15,23,42,0.05)]">
+                <div className="flex-1 min-w-0 flex items-center gap-3 bg-white/95 backdrop-blur-xs border border-[#E2E8F0] rounded-2xl px-3.5 h-11 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_12px_rgba(15,23,42,0.05)]">
                   <span className="font-mono text-xs font-bold tabular-nums text-[#2563EB] whitespace-nowrap shrink-0">
                     Q {Math.min(activeQuiz.currentIndex + 1, activeQuiz.totalQuestions)}/
                     {activeQuiz.totalQuestions}
                   </span>
                   <div className="flex-1 h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#2563EB] transition-[width] duration-300 ease-out"
+                      className="h-full rounded-full bg-gradient-to-r from-[#2563EB] via-[#4F46E5] to-[#10B981] transition-[width] duration-300 ease-out"
                       style={{ width: `${quizProgressPct}%` }}
                     />
                   </div>
@@ -609,7 +584,7 @@ export default function App() {
                 </div>
               ) : (
                 <div
-                  className="inline-flex items-center p-1 rounded-2xl bg-white border border-[#E2E8F0] shadow-[0_4px_12px_rgba(15,23,42,0.05)]"
+                  className="inline-flex items-center p-1 rounded-2xl bg-white/95 backdrop-blur-xs border border-[#E2E8F0] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_12px_rgba(15,23,42,0.05)]"
                   role="group"
                   aria-label="How many numbers to add"
                 >
@@ -623,7 +598,7 @@ export default function App() {
                         aria-pressed={active}
                         className={`min-w-[44px] h-9 px-3 rounded-xl font-mono text-sm font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB] ${
                           active
-                            ? 'bg-[#2563EB] text-white shadow-[0_3px_10px_rgba(37,99,235,0.28)]'
+                            ? 'bg-gradient-to-b from-[#3B82F6] to-[#2563EB] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_3px_10px_rgba(37,99,235,0.28)]'
                             : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9]'
                         }`}
                       >
@@ -638,13 +613,19 @@ export default function App() {
                 type="button"
                 onClick={() => setShowCarryRow((v) => !v)}
                 aria-pressed={showCarryRow}
-                className={`h-11 px-4 rounded-2xl text-xs font-semibold border transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F59E0B] ${
+                className={`relative h-11 px-4 rounded-2xl text-xs font-semibold border transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F59E0B] ${
                   showCarryRow
-                    ? 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309] shadow-[0_3px_10px_rgba(245,158,11,0.18)]'
-                    : 'bg-white border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] hover:border-[#CBD5E1] shadow-[0_4px_12px_rgba(15,23,42,0.04)]'
+                    ? 'bg-gradient-to-b from-[#FEF9C3] to-[#FDE68A]/70 border-[#F59E0B] text-[#B45309] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_3px_10px_rgba(245,158,11,0.18)]'
+                    : 'bg-white/95 backdrop-blur-xs border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] hover:border-[#CBD5E1] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_12px_rgba(15,23,42,0.04)]'
                 }`}
               >
                 Carry
+                {hasHiddenCarries && (
+                  <span
+                    aria-label="Carry notes saved"
+                    className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#F59E0B]"
+                  />
+                )}
               </button>
             </div>
 
@@ -711,7 +692,9 @@ export default function App() {
               onDigit={handleDigit}
               onBackspace={handleBackspace}
               onCheck={handleCheck}
-              onAdvance={isQuizMode ? handleQuizManualAdvance : handleNew}
+              onAdvance={
+                isQuizMode ? handleQuizManualAdvance : handleNextProblem
+              }
               onNew={isQuizMode ? handleQuizSkip : handleNew}
             />
           </>
