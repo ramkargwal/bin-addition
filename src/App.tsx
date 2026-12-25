@@ -229,6 +229,14 @@ export default function App() {
     resetBoardState();
   }, [clearAutoAdvance, operandCount, resetBoardState]);
 
+  const handleGoHome = useCallback(() => {
+    setQuizSetupOpen(false);
+    setStepsOpen(false);
+    if (mode !== 'practice') {
+      handleExitQuiz();
+    }
+  }, [mode, handleExitQuiz]);
+
   const handleQuizManualAdvance = useCallback(() => {
     if (!activeQuiz || !quizLocked) return;
     advanceQuizStep(activeQuiz, activeQuiz.answers);
@@ -516,7 +524,13 @@ export default function App() {
     <div className="min-h-dvh w-full text-[#0F172A] flex flex-col items-center justify-between px-4 sm:px-6 py-4 sm:py-6">
       {/* Crisp Minimal Header with 2x2 Geometric Binary Tile Mark, Quiz Icon & Sound Toggle */}
       <header className="w-full max-w-[500px] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 shrink-0">
+        <button
+          type="button"
+          onClick={handleGoHome}
+          aria-label="Go to home"
+          title="Home"
+          className="flex items-center gap-2.5 shrink-0 -ml-1.5 px-1.5 py-1 rounded-xl hover:bg-white/80 active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+        >
           <svg
             width="22"
             height="22"
@@ -533,7 +547,7 @@ export default function App() {
           <h1 className="text-lg font-bold tracking-[-0.02em] bg-gradient-to-r from-[#0F172A] via-[#1D4ED8] to-[#4F46E5] bg-clip-text text-transparent whitespace-nowrap">
             Bin Addition
           </h1>
-        </div>
+        </button>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {!isQuizMode && solved > 0 && (
